@@ -14,7 +14,8 @@ in either direction.
 |---|---|
 | `linkedin_to_github.js` | Readable source of the LinkedIn → GitHub bookmarklet |
 | `github_to_linkedin.js` | Readable source of the GitHub → LinkedIn bookmarklet |
-| `build.py` | Turns each `.js` into a one-line `javascript:` bookmarklet and writes `install.html` |
+| `li2gh.html` | Ranking page for li → github, served at diane-michaela.github.io/li2gh.html (LinkedIn blocks api.github.com) |
+| `build.py` | Turns each `.js` into a one-line `javascript:` bookmarklet, writes `install.html`, copies `li2gh.html` into `../diane-michaela.github.io/` |
 | `install.html` | Page with draggable buttons to install both bookmarklets (asks for the token on first use) |
 | `*.bookmarklet.txt` | The built one-line versions |
 | `.env.example` | Template for the `.env` file that holds your GitHub token |
@@ -43,7 +44,13 @@ On a LinkedIn profile, click the bookmark. The panel reads name, city, company,
 headline and the profile URL (vanity), all editable, then:
 
 - lists GitHub links already on the page (open "Contact info" first to catch those);
-- **Classer (API)** gathers candidates and ranks them by score;
+- **Classer** opens diane-michaela.github.io/li2gh.html in a new tab with name,
+  city, company, vanity and headline stack in the URL hash (never sent to a
+  server). That page gathers candidates and ranks them by score. Since
+  2026-11-26 LinkedIn's CSP (`connect-src`) blocks `api.github.com`, so the API
+  calls can't run from the LinkedIn page itself. The token is asked once and kept
+  in that site's localStorage. After editing `li2gh.html`: `build.py`, then commit
+  and push in `diane-michaela.github.io/`;
 - offers ready-made GitHub and Google searches as a fallback.
 
 Candidates come from: GitHub user search on full name (with then without location,

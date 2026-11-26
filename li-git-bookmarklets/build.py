@@ -16,6 +16,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 BOOKMARKLETS = [("li → github", "linkedin_to_github"), ("github → li", "github_to_linkedin")]
 PLACEHOLDER = "__GH_TOKEN__"
+SITE = HERE.parent / "diane-michaela.github.io"
 
 
 SAFE = "".join(chr(c) for c in range(32, 127) if chr(c) not in "%#")
@@ -75,6 +76,10 @@ def main():
     if token:
         write_install(local_buttons, "install_local.html",
                       "Cette version contient ton token GitHub : ne la partage pas (fichier ignore par git).")
+    # la page de classement (li2gh.html) est servie par diane-michaela.github.io : LinkedIn bloque api.github.com
+    if SITE.exists():
+        (SITE / "li2gh.html").write_text((HERE / "li2gh.html").read_text(encoding="utf-8"), encoding="utf-8")
+        print("li2gh.html copie dans diane-michaela.github.io (a commit + push la-bas)")
     print("bookmarklet et install.html regeneres" + (" + version locale avec token" if token else " (pas de .env : pas de version avec token)"))
 
 
