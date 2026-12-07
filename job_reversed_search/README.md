@@ -8,6 +8,7 @@ downloads one row per job post: company, role, location, stack seen in the snipp
 This folder has 2 things:
 - this guide: how to write your search string, and how to create the bookmarklet;
 - `bookmarklet.js`: the code. The line to copy is at the bottom of the file;
+- `resolve_goto.py`: optional, turns Google's redirect links into real LinkedIn links (see 3);
 - Please note that skill is in a separate repository
 
 ## 1. Write your Google search string
@@ -72,19 +73,43 @@ If you had an older version, delete the old bookmark first.
 
 ## 3. Use it
 
-1. Paste your search string in Google and press Enter.
-2. Click the `LinkedIn jobs to CSV` bookmark, on the Google results page.
-3. Wait. It reads the result pages in the background (up to 30 pages, about 1 second each).
-   Nothing moves on screen.
-4. A message says **"Done: X unique job listings exported to CSV."**
+1. Paste your search string in Google, press Enter, and stay on **page 1**.
+2. Click the `LinkedIn jobs to CSV` bookmark.
+3. A small Google window opens and goes through the result pages one by one, 5 to 8 seconds
+   per page (about 1 to 2 minutes for 10 pages). A blue banner shows the progress.
+   **Don't close or click that small window.**
+4. A message says **"Done: X offres exportées dans le CSV"** and the window closes.
 5. The file `linkedin-jobs-<number>.csv` is in your Downloads. Open it in Google Sheets or Excel.
+
+If Chrome says the pop-up was blocked, click the icon on the right of the address bar, choose
+**Always allow pop-ups from google.com**, and click the bookmark again.
 
 Columns: ID, Title, Company, Role, Location, Pays, Stack, Source, URL.
 Location and Stack only come from what Google shows (title and two lines of text): use them
 to sort, then open the post to check. The Pays column (France / Hors France) is built for
 French searches: ignore it if you search another country.
 
-If Google shows a CAPTCHA, solve it, wait a minute, and click the bookmark again.
+If Google shows a CAPTCHA, solve it, wait a while (up to a few hours if it keeps coming back),
+and click the bookmark again. Don't run many searches in a row: Google blocks connections that
+load too many pages too fast.
+
+### December 2026: Google hides the LinkedIn links
+
+Since early December 2026, Google sends every result through a redirect
+(`https://www.google.com/goto?url=...`) instead of linking to the LinkedIn post, and it no longer
+lets a script load result pages in the background. That's why this version shows each page in a
+small window and reads it, slowly, like someone browsing.
+
+The **URL** column now holds that Google link. It still opens the post when you click it. If you
+need the real LinkedIn links (for example for a scraping tool), run [`resolve_goto.py`](resolve_goto.py)
+on the CSV. It needs Python 3, nothing else:
+
+```
+python3 resolve_goto.py ~/Downloads/linkedin-jobs-<number>.csv
+```
+
+It writes `linkedin-jobs-<number>-resolu.csv` with the real `linkedin.com/jobs/view/...` links
+(about 2 to 3 seconds per post).
 
 The bookmarklet only reads the Google results page you're on. It doesn't log in to LinkedIn
 and doesn't send your data anywhere.
