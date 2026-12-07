@@ -5,10 +5,10 @@ A bookmarklet that turns a Google search of LinkedIn job posts into a CSV file.
 You write the Google search, the bookmarklet reads every results page for you and
 downloads one row per job post: company, role, location, stack seen in the snippet, URL.
 
-This folder has 2 things:
+This folder has:
 - this guide: how to write your search string, and how to create the bookmarklet;
 - `bookmarklet.js`: the code. The line to copy is at the bottom of the file;
-- `resolve_goto.py`: optional, turns Google's redirect links into real LinkedIn links (see 3);
+- `resolve_goto.py`: only needed some days, turns Google's redirect links into real LinkedIn links (see 3);
 - Please note that skill is in a separate repository
 
 ## 1. Write your Google search string
@@ -95,21 +95,28 @@ load too many pages too fast.
 
 ### December 2026: Google hides the LinkedIn links
 
-Since early December 2026, Google sends every result through a redirect
-(`https://www.google.com/goto?url=...`) instead of linking to the LinkedIn post, and it no longer
-lets a script load result pages in the background. That's why this version shows each page in a
+Since early December 2026, Google no longer lets a script load result pages in the background,
+and it blocks connections that load pages too fast. That's why this version shows each page in a
 small window and reads it, slowly, like someone browsing.
 
-The **URL** column now holds that Google link. It still opens the post when you click it. If you
-need the real LinkedIn links (for example for a scraping tool), run [`resolve_goto.py`](resolve_goto.py)
-on the CSV. It needs Python 3, nothing else:
+Some days, Google also hides the LinkedIn link of each result behind an encrypted redirect
+(`https://www.google.com/goto?url=...`). Other days it shows the real LinkedIn links. The
+bookmarklet reads both.
+
+Look at the **URL** column of your CSV:
+- `linkedin.com/jobs/view/...`: nothing to do.
+- `google.com/goto?...`: the link still opens the post when you click it, but scraping tools
+  (like PhantomBuster's LinkedIn Job Scraper) need the real LinkedIn link, and duplicates can't
+  be spotted by job ID. Run [`resolve_goto.py`](resolve_goto.py) on the CSV. It needs Python 3,
+  nothing else:
 
 ```
 python3 resolve_goto.py ~/Downloads/linkedin-jobs-<number>.csv
 ```
 
-It writes `linkedin-jobs-<number>-resolu.csv` with the real `linkedin.com/jobs/view/...` links
-(about 2 to 3 seconds per post).
+It writes `linkedin-jobs-<number>-resolved.csv` with the real `linkedin.com/jobs/view/...` links
+(about 2 to 3 seconds per post). It only reads the answer Google sends back for its redirect
+link (the LinkedIn address); it never opens LinkedIn. Run it the same day as the export.
 
 The bookmarklet only reads the Google results page you're on. It doesn't log in to LinkedIn
 and doesn't send your data anywhere.
